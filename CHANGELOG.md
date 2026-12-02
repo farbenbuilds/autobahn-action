@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-02
+
+### Changed
+
+- Artifact file enumeration now reads directory entry types instead of issuing
+  one `lstat` per entry, with an `lstat` fallback when a filesystem reports an
+  unknown entry type. Symbolic link rejection is unchanged.
+- Bumped the development-only `@types/node` dependency from 24.19.2 to 24.19.4
+  through PR #21.
+
+### Notes
+
+- Version 1.0.1 has no input, output, or policy changes.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added
