@@ -1,6 +1,6 @@
 {
   "name": "autobahn-action",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "GitHub Action that runs the Autobahn WebSocket testsuite against a server.",
   "license": "MIT",
