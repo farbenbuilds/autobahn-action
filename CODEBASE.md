@@ -210,8 +210,9 @@ success, policy-failure, and pre-report failure paths. The upload is skipped
 with an informational log outside GitHub Actions, when `ACTIONS_RUNTIME_TOKEN`
 or `ACTIONS_RESULTS_URL` is missing, when the input is disabled, when no regular
 files exist, or on an unsupported GHES host. An upload failure is a warning and
-never rewrites the protocol result. The action enumerates regular files with
-`lstat` and does not follow symlinks. The runtime token and result URL are
+never rewrites the protocol result. The action enumerates regular files from
+directory entry types with an `lstat` fallback for entries whose type is
+unknown, and it does not follow symlinks. The runtime token and result URL are
 redacted from error messages.
 
 ## Release Shape

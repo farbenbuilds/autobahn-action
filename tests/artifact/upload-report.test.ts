@@ -6,12 +6,19 @@ import { describe, it } from "node:test";
 
 import {
   buildArtifactUrl,
+  DEFAULT_FILE_SYSTEM_READER,
   getEnvironmentSkipReason,
   listRegularFiles,
   uploadReport,
 } from "../../src/artifact/upload-report.ts";
 
-import type { ArtifactContext, ArtifactSettings } from "../../src/artifact/upload-report.ts";
+import type {
+  ArtifactContext,
+  ArtifactSettings,
+  DirectoryEntry,
+  EntryStats,
+  FileSystemReader,
+} from "../../src/artifact/upload-report.ts";
 
 const SETTINGS: ArtifactSettings = {
   enabled: true,
@@ -28,6 +35,23 @@ const CONTEXT: ArtifactContext = {
   repository: "owner/repository",
   runId: "12345",
 };
+
+function unknownEntry(name: string): DirectoryEntry {
+  return {
+    name,
+    isFile: () => false,
+    isDirectory: () => false,
+    isSymbolicLink: () => false,
+  };
+}
+
+function statsFor(kind: "file" | "directory" | "symbolic-link"): EntryStats {
+  return {
+    isFile: () => kind === "file",
+    isDirectory: () => kind === "directory",
+    isSymbolicLink: () => kind === "symbolic-link",
+  };
+}
 
 describe("getEnvironmentSkipReason", () => {
   it("preserves skip priority", () => {
@@ -141,6 +165,83 @@ describe("listRegularFiles", () => {
     }
   });
 
+  it("skips nested and dangling symbolic links while keeping regular nested files", async () => {
+    const root = await mkdtemp(join(tmpdir(), "autobahn-files-"));
+
+    try {
+      await mkdir(join(root, "reports", "nested"), { recursive: true });
+      await mkdir(join(root, "reports", "other"), { recursive: true });
+      await writeFile(join(root, "top.txt"), "top\n");
+      await writeFile(join(root, "reports", "nested", "regular.json"), "{}\n");
+      await writeFile(join(root, "reports", "other", "secret.json"), "{}\n");
+      await symlink(join(root, "top.txt"), join(root, "reports", "nested", "file-link"), "file");
+      await symlink(
+        join(root, "reports", "other"),
+        join(root, "reports", "nested", "directory-link"),
+        "dir",
+      );
+      await symlink(
+        join(root, "missing.json"),
+        join(root, "reports", "nested", "dangling"),
+        "file",
+      );
+      await symlink(join(root, "missing.txt"), join(root, "dangling-file-link"), "file");
+      await symlink(join(root, "missing-directory"), join(root, "dangling-directory-link"), "dir");
+
+      const files = await listRegularFiles(root);
+      const relativePaths = files.map((file) => file.relativePath);
+
+      assert.deepEqual(relativePaths, [
+        "reports/nested/regular.json",
+        "reports/other/secret.json",
+        "top.txt",
+      ]);
+      assert.equal(relativePaths.includes("reports/nested/file-link"), false);
+      assert.equal(relativePaths.includes("reports/nested/directory-link/secret.json"), false);
+      assert.equal(relativePaths.includes("reports/nested/dangling"), false);
+      assert.equal(relativePaths.includes("dangling-file-link"), false);
+      assert.equal(relativePaths.includes("dangling-directory-link"), false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("resolves unknown directory entry types through lstat", async () => {
+    const root = join(tmpdir(), "autobahn-fake-report");
+    const nestedDirectory = join(root, "nested");
+
+    const entries = new Map<string, DirectoryEntry[]>([
+      [root, [unknownEntry("file.json"), unknownEntry("link"), unknownEntry("nested")]],
+      [nestedDirectory, [unknownEntry("inside.json")]],
+    ]);
+
+    const stats = new Map<string, EntryStats>([
+      [join(root, "file.json"), statsFor("file")],
+      [join(root, "link"), statsFor("symbolic-link")],
+      [nestedDirectory, statsFor("directory")],
+      [join(nestedDirectory, "inside.json"), statsFor("file")],
+    ]);
+
+    const reader: FileSystemReader = {
+      readDirectory: async (directory) => entries.get(directory) ?? [],
+      lstat: async (path) => {
+        const found = stats.get(path);
+
+        if (found === undefined) {
+          throw new Error(`unexpected lstat: ${path}`);
+        }
+
+        return found;
+      },
+    };
+
+    const files = await listRegularFiles(root, reader);
+    const relativePaths = files.map((file) => file.relativePath);
+
+    assert.deepEqual(relativePaths, ["file.json", "nested/inside.json"]);
+    assert.equal(relativePaths.includes("link"), false);
+  });
+
   it("omits fuzzingclient.json from the artifact file list", async () => {
     const root = await mkdtemp(join(tmpdir(), "autobahn-files-"));
 
@@ -164,6 +265,27 @@ describe("listRegularFiles", () => {
 
     try {
       assert.deepEqual(await listRegularFiles(root), []);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("DEFAULT_FILE_SYSTEM_READER", () => {
+  it("keeps lstat semantics for file symbolic links", async () => {
+    const root = await mkdtemp(join(tmpdir(), "autobahn-reader-"));
+
+    try {
+      const target = join(root, "target.txt");
+      const link = join(root, "target-link");
+
+      await writeFile(target, "target\n");
+      await symlink(target, link, "file");
+
+      const stats = await DEFAULT_FILE_SYSTEM_READER.lstat(link);
+
+      assert.equal(stats.isSymbolicLink(), true);
+      assert.equal(stats.isFile(), false);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

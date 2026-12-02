@@ -97961,6 +97961,10 @@ If the error persists, please check whether Actions and API requests are operati
 new DefaultArtifactClient();
 // src/artifact/upload-report.ts
 const EXCLUDED_ARTIFACT_FILES = /* @__PURE__ */ new Set(["fuzzingclient.json"]);
+const DEFAULT_FILE_SYSTEM_READER = {
+	readDirectory: (directory) => (0, node_fs_promises.readdir)(directory, { withFileTypes: true }),
+	lstat: (path) => (0, node_fs_promises.lstat)(path)
+};
 function isSupportedHost(serverUrl) {
 	try {
 		const hostname = new URL(serverUrl).hostname.toLowerCase();
@@ -97976,26 +97980,36 @@ function getEnvironmentSkipReason(settings, context) {
 	if (!context.hasResultsUrl) return "missing-results-url";
 	if (!isSupportedHost(context.serverUrl)) return "unsupported-host";
 }
-async function listRegularFiles(root) {
+async function listRegularFiles(root, reader = DEFAULT_FILE_SYSTEM_READER) {
 	const files = [];
+	function addFile(absolutePath) {
+		const artifactRelativePath = (0, node_path.relative)(root, absolutePath);
+		if (EXCLUDED_ARTIFACT_FILES.has(artifactRelativePath)) return;
+		files.push({
+			absolutePath,
+			relativePath: artifactRelativePath
+		});
+	}
 	async function walk(directory) {
-		const entries = await (0, node_fs_promises.readdir)(directory);
+		const entries = await reader.readDirectory(directory);
 		for (const entry of entries) {
-			const absolutePath = (0, node_path.join)(directory, entry);
-			const stats = await (0, node_fs_promises.lstat)(absolutePath);
+			const absolutePath = (0, node_path.join)(directory, entry.name);
+			if (entry.isSymbolicLink()) continue;
+			if (entry.isDirectory()) {
+				await walk(absolutePath);
+				continue;
+			}
+			if (entry.isFile()) {
+				addFile(absolutePath);
+				continue;
+			}
+			const stats = await reader.lstat(absolutePath);
 			if (stats.isSymbolicLink()) continue;
 			if (stats.isDirectory()) {
 				await walk(absolutePath);
 				continue;
 			}
-			if (stats.isFile()) {
-				const artifactRelativePath = (0, node_path.relative)(root, absolutePath);
-				if (EXCLUDED_ARTIFACT_FILES.has(artifactRelativePath)) continue;
-				files.push({
-					absolutePath,
-					relativePath: artifactRelativePath
-				});
-			}
+			if (stats.isFile()) addFile(absolutePath);
 		}
 	}
 	await walk(root);

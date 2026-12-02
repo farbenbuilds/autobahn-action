@@ -35,6 +35,24 @@ export type ArtifactFile = {
   relativePath: string;
 };
 
+export type DirectoryEntry = {
+  name: string;
+  isFile(): boolean;
+  isDirectory(): boolean;
+  isSymbolicLink(): boolean;
+};
+
+export type EntryStats = {
+  isFile(): boolean;
+  isDirectory(): boolean;
+  isSymbolicLink(): boolean;
+};
+
+export type FileSystemReader = {
+  readDirectory(directory: string): Promise<DirectoryEntry[]>;
+  lstat(path: string): Promise<EntryStats>;
+};
+
 export type ArtifactUploadResult =
   | {
       kind: "uploaded";
@@ -54,6 +72,11 @@ export type ArtifactUploadResult =
     };
 
 const EXCLUDED_ARTIFACT_FILES = new Set(["fuzzingclient.json"]);
+
+export const DEFAULT_FILE_SYSTEM_READER: FileSystemReader = {
+  readDirectory: (directory) => readdir(directory, { withFileTypes: true }),
+  lstat: (path) => lstat(path),
+};
 
 function isSupportedHost(serverUrl: string): boolean {
   try {
@@ -94,15 +117,44 @@ export function getEnvironmentSkipReason(
   return undefined;
 }
 
-export async function listRegularFiles(root: string): Promise<ArtifactFile[]> {
+export async function listRegularFiles(
+  root: string,
+  reader: FileSystemReader = DEFAULT_FILE_SYSTEM_READER,
+): Promise<ArtifactFile[]> {
   const files: ArtifactFile[] = [];
 
+  function addFile(absolutePath: string): void {
+    const artifactRelativePath = relative(root, absolutePath);
+
+    if (EXCLUDED_ARTIFACT_FILES.has(artifactRelativePath)) {
+      return;
+    }
+
+    files.push({ absolutePath, relativePath: artifactRelativePath });
+  }
+
   async function walk(directory: string): Promise<void> {
-    const entries = await readdir(directory);
+    const entries = await reader.readDirectory(directory);
 
     for (const entry of entries) {
-      const absolutePath = join(directory, entry);
-      const stats = await lstat(absolutePath);
+      const absolutePath = join(directory, entry.name);
+
+      if (entry.isSymbolicLink()) {
+        continue;
+      }
+
+      if (entry.isDirectory()) {
+        await walk(absolutePath);
+        continue;
+      }
+
+      if (entry.isFile()) {
+        addFile(absolutePath);
+        continue;
+      }
+
+      // Some filesystems leave d_type unknown, so confirm the type with lstat.
+      const stats = await reader.lstat(absolutePath);
 
       if (stats.isSymbolicLink()) {
         continue;
@@ -114,13 +166,7 @@ export async function listRegularFiles(root: string): Promise<ArtifactFile[]> {
       }
 
       if (stats.isFile()) {
-        const artifactRelativePath = relative(root, absolutePath);
-
-        if (EXCLUDED_ARTIFACT_FILES.has(artifactRelativePath)) {
-          continue;
-        }
-
-        files.push({ absolutePath, relativePath: artifactRelativePath });
+        addFile(absolutePath);
       }
     }
   }
