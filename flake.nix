@@ -18,7 +18,7 @@
       ];
 
       perSystem = {pkgs, ...}: let
-        version = "1.0.1";
+        version = "1.0.2";
         lib = pkgs.lib;
         isLinux = pkgs.stdenv.hostPlatform.isLinux;
         pkgsMusl =
@@ -87,7 +87,7 @@
           '';
 
         checks.version = pkgs.runCommand "check-version" {} ''
-          grep -q '"version": "1.0.1"' ${./package.json}
+          grep -q '"version": "1.0.2"' ${./package.json}
           test -f ${./action.yml}
           test -f ${./dist/index.cjs}
           touch $out

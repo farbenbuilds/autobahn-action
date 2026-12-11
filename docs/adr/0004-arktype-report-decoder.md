@@ -5,6 +5,9 @@
 Accepted on 2026-11-28. Amends
 [ADR 0002](0002-action-runtime-toolchain.md).
 
+Amended on 2026-12-11: the decoder is ArkType 3.0.5. The callable `type()` API,
+`arkType.errors`, and `.issues` paths are unchanged.
+
 ## Context
 
 The Autobahn testsuite writes `servers/index.json`, which is untrusted input.
@@ -18,7 +21,7 @@ must work on Node 24 with TypeScript 7.0.2.
 
 ## Decision
 
-Use ArkType 2.2.10 at the report boundary. Define the case and report with
+Use ArkType 3.0.5 at the report boundary. Define the case and report with
 nested index signatures:
 
 ```ts
@@ -39,6 +42,10 @@ type DecodedReportCase = typeof reportCaseSchema.infer;
 Decode with the schema call, branch on `instanceof arkType.errors`, and build
 the concise path from the first issue path.
 
+ArkType 3 retains undeclared object keys in the decoded object; `toReportCase`
+re-projects only the five documented fields, so unknown fields never enter the
+domain.
+
 ## Why ArkType over the previous schema library
 
 ArkType's inference is 1:1 with TypeScript: `typeof schema.infer` is the
@@ -52,4 +59,6 @@ verified against TypeScript 7.0.2 and Node 24.
 - Decode failures surface through ArkType's `ArkErrors`; the action reads the
   first issue path and keeps its existing concise error messages.
 - ADR 0002's earlier schema-library choice is superseded by this decision.
-- The committed bundle includes ArkType and its supporting packages.
+- The committed bundle includes ArkType and its supporting packages. ArkType 3
+  inlines the schema, utility, and regex packages that version 2 installed
+  separately.

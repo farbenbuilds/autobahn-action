@@ -5,9 +5,12 @@
 Accepted on 2026-11-28. Amended by
 [ADR 0003](0003-automatic-report-artifact-upload.md): `@actions/artifact` is a
 runtime dependency, by [ADR 0004](0004-arktype-report-decoder.md): the report
-boundary uses ArkType 2.2.10, and by
+boundary uses ArkType 3.0.5, and by
 [ADR 0005](0005-rolldown-release-bundle.md): the release bundle uses Rolldown
-1.3.4.
+1.4.0.
+
+Amended on 2026-12-11: the toolchain now uses ArkType 3.0.5 and Rolldown 1.4.0;
+the decisions themselves are unchanged.
 
 Amendment: the original Zod choice for the report boundary is superseded by
 ADR 0004. The original esbuild choice is superseded by ADR 0005. The
@@ -61,7 +64,7 @@ gets a downloadable result without a second step. See
 
 Bundle from the root `rolldown.config.ts` with
 `rolldown -c rolldown.config.ts`. The original choice was esbuild; ADR 0005
-supersedes it with Rolldown 1.3.4.
+supersedes it with Rolldown 1.4.0.
 
 `ncc` is the older default for JavaScript actions, but it is slow, opaque, and
 adds a second package manager surface. The esbuild decision produced one
@@ -75,7 +78,7 @@ lockfile; do not hand-edit `dist`.
 
 ### Report boundary schema library: ArkType
 
-Use ArkType 2.2.10 at the report boundary. `servers/index.json` is untrusted,
+Use ArkType 3.0.5 at the report boundary. `servers/index.json` is untrusted,
 and the anti-slop rules reject unchecked casts and `unknown` domain contracts.
 The schema is the source of the decoded report type. ADR 0004 records the
 nested index-signature schema and error handling, superseding the original Zod
@@ -95,7 +98,7 @@ is a runtime dependency.
 ## Consequences
 
 - Runtime dependencies are `@actions/core`, `@actions/artifact`, and `arktype`
-  2.2.10.
+  3.0.5.
 - `@actions/exec` and `@vercel/ncc` stay out of the tree until a documented
   requirement proves one is necessary.
 - All subprocess calls use explicit argument arrays and explicit timeouts.

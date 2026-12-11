@@ -71,7 +71,7 @@ binary is a development tool and is not distributed with this repository.
 | ------------------- | ------- | ------- | --------------------------------------------- |
 | `@actions/core`     | 3.0.1   | MIT     | Runner inputs, outputs, logging, step summary |
 | `@actions/artifact` | 6.3.1   | MIT     | Upload the report as an Actions artifact      |
-| `arktype`           | 2.2.10  | MIT     | Decode the untrusted report at the boundary   |
+| `arktype`           | 3.0.5   | MIT     | Decode the untrusted report at the boundary   |
 
 `@actions/artifact` brings transitive dependencies for the artifact backend,
 including the Actions HTTP client, Octokit, and the Azure Blob Storage client.
@@ -82,7 +82,7 @@ pinned in `pnpm-lock.yaml`, and no vendored source is added here.
 
 | Package     | Version | License | Purpose                                    |
 | ----------- | ------- | ------- | ------------------------------------------ |
-| `rolldown`  | 1.3.4   | MIT     | Bundle `src/main.ts` into `dist/index.cjs` |
+| `rolldown`  | 1.4.0   | MIT     | Bundle `src/main.ts` into `dist/index.cjs` |
 | `ws`        | 8.23.1  | MIT     | WebSocket echo server fixture and tests    |
 | `@types/ws` | 8.18.2  | MIT     | Type declarations for the fixture          |
 
