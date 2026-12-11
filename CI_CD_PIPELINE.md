@@ -41,7 +41,13 @@ request runs. No job uses `continue-on-error`.
 `.github/workflows/rebuild-dist.yml` is a manual `workflow_dispatch` workflow
 that rebuilds `dist/index.cjs` on a `dependabot/**` or `release/**` branch. The
 allowlist is enforced before checkout, and the workflow refuses `main`,
-`master`, and fully qualified refs.
+`master`, and fully qualified refs. Dispatch the workflow from `main`; the
+environment deployment policy rejects other dispatch refs.
+
+Before first use, create the `Bundle Rebuild` environment with a required
+reviewer and a protected-branch deployment policy limited to `main`. Checkout
+does not persist credentials, so install, verify, and build run without the
+write token; the token is attached only to the final push step.
 
 The job runs in the `Bundle Rebuild` environment, so it waits for environment
 approval before installing, verifying, and building. A clean build that leaves

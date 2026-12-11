@@ -26,9 +26,10 @@ check, and the unit tests. `pnpm build` produces the committed
 `dist/index.cjs` bundle with Rolldown 1.4.0. Rebuild and diff `dist/` before
 review.
 Maintainers can also dispatch the `Rebuild dist bundle` workflow from `main` for
-a `dependabot/**` or `release/**` branch instead of rebuilding locally. It runs
-`pnpm verify`, rebuilds `dist/index.cjs`, and commits only that file as the
-Actions bot. It never targets `main`.
+a `dependabot/**` or `release/**` branch instead of rebuilding locally. The
+workflow must be dispatched from `main`, and the run waits for `Bundle Rebuild`
+approval before it builds. It runs `pnpm verify`, rebuilds `dist/index.cjs`, and
+commits only that file as the Actions bot. It never targets `main`.
 
 The Docker self-test runs in `.github/workflows/test.yml`; `test.yml` also
 rebuilds the bundle and checks the committed copy.

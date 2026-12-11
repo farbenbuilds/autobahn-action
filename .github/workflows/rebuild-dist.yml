@@ -55,6 +55,7 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Record base commit
         run: |
@@ -116,10 +117,12 @@ jobs:
 
       - name: Commit and push the rebuilt bundle
         if: steps.diff.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- dist/index.cjs
           git commit -m "build(dist): rebuild bundle for $TARGET_REF"
-          git push origin "HEAD:refs/heads/$TARGET_REF"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin "HEAD:refs/heads/$TARGET_REF"
