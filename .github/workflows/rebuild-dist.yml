@@ -1,0 +1,128 @@
+name: Rebuild dist bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch to rebuild: dependabot/** or release/**"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-dist-${{ inputs.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    name: Rebuild dist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: Bundle Rebuild
+    env:
+      TARGET_REF: ${{ inputs.ref }}
+    steps:
+      - name: Validate target ref
+        run: |
+          set -euo pipefail
+          case "$TARGET_REF" in
+            main|master|refs/*)
+              echo "refusing protected or fully-qualified ref: $TARGET_REF" >&2
+              exit 1
+              ;;
+          esac
+          case "$TARGET_REF" in
+            dependabot/*|release/*) ;;
+            *)
+              echo "ref must be a dependabot/* or release/* branch: $TARGET_REF" >&2
+              exit 1
+              ;;
+          esac
+          if [[ ! "$TARGET_REF" =~ ^(dependabot|release)/[A-Za-z0-9._/-]+$ ]]; then
+            echo "ref contains unsupported characters: $TARGET_REF" >&2
+            exit 1
+          fi
+          if ! git check-ref-format --branch "$TARGET_REF" >/dev/null 2>&1; then
+            echo "ref is not a valid branch name: $TARGET_REF" >&2
+            exit 1
+          fi
+          echo "validated target ref: $TARGET_REF"
+
+      - name: Check out target branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record base commit
+        run: |
+          set -euo pipefail
+          current="$(git symbolic-ref --short HEAD)"
+          if [[ "$current" != "$TARGET_REF" ]]; then
+            echo "checked out $current, expected $TARGET_REF" >&2
+            exit 1
+          fi
+          base_sha="$(git rev-parse HEAD)"
+          echo "BASE_SHA=$base_sha" >> "$GITHUB_ENV"
+          echo "base commit: $base_sha"
+
+      - uses: pnpm/setup@v3
+        with:
+          version: 12.4.2
+          runtime: node@24.22.1
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify
+        run: pnpm verify
+
+      - name: Build bundle
+        run: pnpm build
+
+      - name: Check for bundle changes
+        id: diff
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain=v1 --untracked-files=all)"
+          if [[ -z "$changed" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::dist/index.cjs already matches a clean build; nothing to commit."
+            exit 0
+          fi
+          unexpected="$(printf '%s\n' "$changed" | grep -vE '^.. dist/index\.cjs$' || true)"
+          if [[ -n "$unexpected" ]]; then
+            echo "unexpected working-tree changes:" >&2
+            printf '%s\n' "$unexpected" >&2
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "dist/index.cjs changed and will be committed."
+
+      - name: Guard against a moved branch
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "refs/heads/$TARGET_REF"
+          remote_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$remote_sha" != "$BASE_SHA" ]]; then
+            echo "branch $TARGET_REF moved from $BASE_SHA to $remote_sha; rerun the workflow." >&2
+            exit 1
+          fi
+
+      - name: Commit and push the rebuilt bundle
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- dist/index.cjs
+          git commit -m "build(dist): rebuild bundle for $TARGET_REF"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin "HEAD:refs/heads/$TARGET_REF"
