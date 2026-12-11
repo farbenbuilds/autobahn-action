@@ -15,7 +15,6 @@ All notable changes to this project are documented here. The format follows
   #24. ArkType 3 inlines the schema, utility, and regex packages, so the
   committed bundle grows by about 400 KB, while the report schema, issue paths,
   and failure classification are unchanged.
-- Rebuilt `dist/index.cjs` against the combined toolchain.
 
 ### Notes
 

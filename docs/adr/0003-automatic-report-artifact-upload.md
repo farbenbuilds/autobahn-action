@@ -4,6 +4,9 @@
 
 Accepted on 2026-11-28. Amends ADR 0002.
 
+Amended on 2026-12-11: the current report decoder is ArkType 3.0.5; the
+artifact-upload decision is unchanged.
+
 ## Context
 
 ADR 0002 kept artifact upload out of the action and asked consumers to add
