@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-11
+
+### Changed
+
+- Bumped the toolchain through PR #23: `@oxlint/plugins` 1.96.0, `oxfmt` 0.81.0,
+  `oxlint` 1.96.0, and `rolldown` 1.4.0, with the bundle rebuilt by Rolldown
+  1.4.0.
+- Bumped the report boundary decoder from ArkType 2.2.10 to 3.0.5 through PR
+  #24. ArkType 3 inlines the schema, utility, and regex packages, so the
+  committed bundle grows by about 400 KB, while the report schema, issue paths,
+  and failure classification are unchanged.
+
+### Notes
+
+- Version 1.0.2 has no input, output, or policy changes.
+
 ## [1.0.1] - 2026-12-02
 
 ### Changed

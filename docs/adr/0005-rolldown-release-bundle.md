@@ -3,8 +3,11 @@
 ## Status
 
 Accepted on 2026-11-28. Amends
-[ADR 0002](0002-action-runtime-toolchain.md): the bundler is Rolldown 1.3.4,
+[ADR 0002](0002-action-runtime-toolchain.md): the bundler is Rolldown 1.4.0,
 not esbuild.
+
+Amended on 2026-12-11: the bundler is Rolldown 1.4.0; the configuration and
+output contract are unchanged.
 
 ## Context
 
@@ -19,7 +22,7 @@ committed bytes.
 
 ## Decision
 
-Bundle with Rolldown 1.3.4 from the root `rolldown.config.ts`:
+Bundle with Rolldown 1.4.0 from the root `rolldown.config.ts`:
 
 - `platform: "node"`
 - one CommonJS output at `dist/index.cjs`
@@ -34,8 +37,8 @@ the release artifact; consumers do not run the repository build.
 - Rolldown supports the single-entry CommonJS output with a smaller
   configuration.
 - It uses the native Oxc transform pipeline already present in the toolchain.
-- The resulting bundle is about 3.7 MiB instead of about 4.0 MiB, with the same
-  runtime behavior.
+- The bundle was about 3.7 MiB at the original decision; with ArkType 3.0.5 it
+  is about 4.1 MiB, with the same runtime behavior.
 - Two consecutive builds produce byte-identical output, and the bundle passes
   `node --check`.
 - A smoke run without Docker exits with the expected failure summary instead of
@@ -43,7 +46,7 @@ the release artifact; consumers do not run the repository build.
 
 ## Consequences
 
-- `esbuild` leaves the development dependency tree; `rolldown` 1.3.4 replaces
+- `esbuild` leaves the development dependency tree; `rolldown` 1.4.0 replaces
   it.
 - The build configuration moved from a standalone script to the root
   `rolldown.config.ts` before release; the command is

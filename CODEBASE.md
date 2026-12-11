@@ -86,9 +86,9 @@ Every module stays below 500 lines. Split by responsibility, not by line count,
 and never add a numbered continuation file.
 
 Runtime dependencies are `@actions/core` for the runner interface,
-`@actions/artifact` for report upload, and `arktype` 2.2.10 for boundary
+`@actions/artifact` for report upload, and `arktype` 3.0.5 for boundary
 decoding. Subprocesses use `node:child_process` directly; tests use
-`node:test`. The bundler is Rolldown 1.3.4, configured by the root
+`node:test`. The bundler is Rolldown 1.4.0, configured by the root
 `rolldown.config.ts` and run with `rolldown -c rolldown.config.ts`, not
 `@vercel/ncc`. The reasoning is in
 [ADR 0002](docs/adr/0002-action-runtime-toolchain.md),

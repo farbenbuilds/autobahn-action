@@ -135,8 +135,8 @@ runs the unit tests, and runs the action against the echo server.
 
 ## Design notes
 
-The action uses `@actions/core`, `@actions/artifact`, `arktype` 2.2.10,
-`node:child_process`, `node:test`, and Rolldown 1.3.4. The reasoning is in
+The action uses `@actions/core`, `@actions/artifact`, `arktype` 3.0.5,
+`node:child_process`, `node:test`, and Rolldown 1.4.0. The reasoning is in
 [ADR 0002](docs/adr/0002-action-runtime-toolchain.md),
 [ADR 0003](docs/adr/0003-automatic-report-artifact-upload.md),
 [ADR 0004](docs/adr/0004-arktype-report-decoder.md), and
