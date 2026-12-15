@@ -23,7 +23,7 @@ pnpm verify
 
 `pnpm verify` runs linting, convention checks, the format check, the TypeScript
 check, and the unit tests. `pnpm build` produces the committed
-`dist/index.cjs` bundle with Rolldown 1.4.0. Rebuild and diff `dist/` before
+`dist/index.cjs` bundle with Rolldown 1.5.0. Rebuild and diff `dist/` before
 review.
 Maintainers can also dispatch the `Rebuild dist bundle` workflow from `main` for
 a `dependabot/**` or `release/**` branch instead of rebuilding locally. The
