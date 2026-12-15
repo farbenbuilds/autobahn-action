@@ -5,7 +5,7 @@
 Accepted on 2026-11-28. Amends
 [ADR 0002](0002-action-runtime-toolchain.md).
 
-Amended on 2026-12-11: the decoder is ArkType 3.0.5. The callable `type()` API,
+Amended on 2026-12-15: the decoder is ArkType 3.0.6. The callable `type()` API,
 `arkType.errors`, and `.issues` paths are unchanged.
 
 ## Context
@@ -21,7 +21,7 @@ must work on Node 24 with TypeScript 7.0.2.
 
 ## Decision
 
-Use ArkType 3.0.5 at the report boundary. Define the case and report with
+Use ArkType 3.0.6 at the report boundary. Define the case and report with
 nested index signatures:
 
 ```ts

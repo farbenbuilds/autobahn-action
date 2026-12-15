@@ -4,7 +4,7 @@
 
 Accepted on 2026-11-28. Amends ADR 0002.
 
-Amended on 2026-12-11: the current report decoder is ArkType 3.0.5; the
+Amended on 2026-12-15: the current report decoder is ArkType 3.0.6; the
 artifact-upload decision is unchanged.
 
 ## Context
@@ -88,7 +88,7 @@ v1 uses the older artifact backend and is out of maintenance. v6 is what
 ## Consequences
 
 - Runtime dependencies become `@actions/core`, `@actions/artifact`, and
-  `arktype` 3.0.5.
+  `arktype` 3.0.6.
 - The dev tree grows by the artifact client's transitive dependencies. The
   action bundle grows, but Rolldown bundles only the reachable code.
 - The action works on GitHub-hosted and self-hosted runners with access to the

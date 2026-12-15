@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-15
+
+### Added
+
+- Added the manual `Rebuild dist bundle` workflow through PR #26. It rebuilds
+  `dist/index.cjs` on an allowlisted `dependabot/**` or `release/**` branch,
+  runs in the `Bundle Rebuild` environment, verifies and builds without
+  persisted credentials, guards against a moved branch, and commits only
+  `dist/index.cjs` as `github-actions[bot]`.
+
+### Changed
+
+- Bumped eight dependencies through PR #27: `@oxlint/plugins` 1.97.0,
+  `@types/node` 24.19.5, `lefthook` 2.3.2, `oxfmt` 0.82.0, `oxlint` 1.97.0,
+  `rolldown` 1.5.0, `ws` 8.23.2, and `arktype` 3.0.6, with the committed bundle
+  rebuilt by Rolldown 1.5.0.
+- Removed the obsolete `ws@8.23.1` `minimumReleaseAgeExclude` entry from
+  `pnpm-workspace.yaml`; no new exception was added.
+
+### Notes
+
+- Version 1.0.3 has no input, output, or policy changes.
+
 ## [1.0.2] - 2026-12-11
 
 ### Changed
