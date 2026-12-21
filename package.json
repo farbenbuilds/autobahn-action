@@ -24,18 +24,18 @@
   "dependencies": {
     "@actions/artifact": "6.3.1",
     "@actions/core": "3.0.1",
-    "arktype": "3.0.6"
+    "arktype": "3.0.10"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.97.0",
+    "@oxlint/plugins": "1.98.0",
     "@types/node": "24.19.5",
     "@types/ws": "8.18.2",
-    "lefthook": "2.3.2",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "rolldown": "1.5.0",
-    "typescript": "7.0.2",
-    "ws": "8.23.2"
+    "lefthook": "2.3.3",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "rolldown": "1.5.1",
+    "typescript": "7.1.2",
+    "ws": "8.23.3"
   },
   "engines": {
     "node": ">=24.0.0"
