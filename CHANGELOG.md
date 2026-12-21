@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-21
+
+### Fixed
+
+- Container runs now pass `PYPY_GC_NURSERY=4MB`. PyPy sizes its GC nursery from
+  CPU cache, and large-cache 8 GiB GitHub runners grew past memory during the
+  compression groups (exit 137); bounding the nursery keeps the suite within
+  the runner.
+
+### Notes
+
+- Version 1.0.4 has no input, output, or policy changes.
+
 ## [1.0.3] - 2026-12-15
 
 ### Added

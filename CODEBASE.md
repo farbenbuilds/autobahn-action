@@ -136,6 +136,8 @@ artifact result never changes the protocol outcome.
   caller's UID and GID where the platform provides them so reports are readable.
 - Docker arguments are an array. Only `server-command` is intentionally a
   shell command supplied by the consumer.
+- The container receives `PYPY_GC_NURSERY=4MB` so PyPy's cache-sized GC nursery
+  cannot exhaust an 8 GiB runner.
 - Report and config mount paths are normalized, must be non-root, and must not
   contain traversal.
 - Symlinks are rejected for report directories inside the workspace. External

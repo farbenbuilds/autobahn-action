@@ -116342,6 +116342,8 @@ function buildDockerPlan(input) {
 			`${input.configPath}:${CONTAINER_CONFIG_PATH}:ro`,
 			"-v",
 			`${input.reportDir}:${CONTAINER_REPORT_DIR}`,
+			"-e",
+			"PYPY_GC_NURSERY=4MB",
 			...userArgs,
 			"--",
 			input.image,
