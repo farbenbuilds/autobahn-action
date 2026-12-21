@@ -108,6 +108,8 @@ describe("buildDockerPlan", () => {
       "/tmp/fuzzingclient.json:/fuzzingclient.json:ro",
       "-v",
       "/tmp/reports:/reports",
+      "-e",
+      "PYPY_GC_NURSERY=4MB",
       "--",
       DEFAULT_DOCKER_IMAGE,
       "wstest",
@@ -136,6 +138,8 @@ describe("buildDockerPlan", () => {
       "/tmp/fuzzingclient.json:/fuzzingclient.json:ro",
       "-v",
       "/tmp/reports:/reports",
+      "-e",
+      "PYPY_GC_NURSERY=4MB",
       "--",
       DEFAULT_DOCKER_IMAGE,
       "wstest",
@@ -155,8 +159,11 @@ describe("buildDockerPlan", () => {
       gid: 1000,
     });
 
+    const envIndex = plan.args.indexOf("-e");
     const userId = plan.args.indexOf("--user");
 
+    assert.deepEqual(plan.args.slice(envIndex, envIndex + 2), ["-e", "PYPY_GC_NURSERY=4MB"]);
+    assert.ok(envIndex < userId);
     assert.deepEqual(plan.args.slice(userId, userId + 2), ["--user", "1000:1000"]);
     assert.equal(plan.args[userId + 2], "--");
     assert.equal(plan.args[userId + 3], DEFAULT_DOCKER_IMAGE);

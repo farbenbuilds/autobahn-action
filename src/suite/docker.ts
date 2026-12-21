@@ -155,6 +155,10 @@ export function buildDockerPlan(input: DockerPlanInput): DockerPlan {
     `${input.configPath}:${CONTAINER_CONFIG_PATH}:ro`,
     "-v",
     `${input.reportDir}:${CONTAINER_REPORT_DIR}`,
+    // PyPy sizes its GC nursery from CPU cache; large-cache runners otherwise
+    // exhaust memory and SIGKILL the container during the compression groups.
+    "-e",
+    "PYPY_GC_NURSERY=4MB",
     ...userArgs,
     "--",
     input.image,

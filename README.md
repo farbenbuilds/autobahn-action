@@ -51,7 +51,9 @@ for the handshake before it runs the suite.
 
 - Starts the optional server command and stops it on every exit path.
 - Waits for a WebSocket handshake, not only a TCP connect.
-- Runs the digest-pinned Autobahn image with explicit Docker arguments.
+- Runs the digest-pinned Autobahn image with explicit Docker arguments and
+  caps PyPy's GC nursery with `PYPY_GC_NURSERY=4MB` so large-cache runners stay
+  within memory during the compression groups.
 - Writes JSON and Markdown summaries, appends the step summary, annotates
   failures.
 - Applies the `fail-on` policy and uploads the report even when it fails.
